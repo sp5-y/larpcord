@@ -54,15 +54,19 @@ Fix:
 
 `auto-setup.bat` now patches Discord directly and **verifies** `_app.asar` + the stub before saying Done.
 
-### Setup stuck on “enabling pnpm via corepack…”
-That means it is **not done** — corepack was hanging. Newer `auto-setup.bat` installs pnpm with `npm install -g pnpm@9` instead.
+### Setup stuck on “enabling pnpm via corepack…” / pnpm build failed
+Newer `auto-setup.bat` installs Git, Node, and a current pnpm (v12+) itself. If an old window still hangs or says build failed:
 
-If it still hangs:
 1. Close the window
-2. Open a terminal and run: `npm install -g pnpm@9`
+2. Re-download / update this folder so you have the latest `auto-setup.bat`, `ensure-tools.ps1`, and `larp\index.tsx`
 3. Run `auto-setup.bat inject` again
 
 You are done only when you see **`Done!`** and get a `Press any key` prompt.
+
+If the build still fails after Discord/Vencord updates, the plugin may need a UI import update — open an issue with the full build error.
+
+### Larp Tool opens but looks cut off
+Update + inject. The manager modal now uses a taller body so tabs and lists can show fully.
 
 ### Banner decorations not working
 The **Banner** tab equips Discord **profile effects** (animated overlay), not a custom banner image.

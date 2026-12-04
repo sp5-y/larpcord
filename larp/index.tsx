@@ -6,9 +6,11 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { ConnectedAccount, RenderModalProps, User } from "@vencord/discord-types";
 import type { Embed, Message } from "@vencord/discord-types";
 import { waitFor, filters, findByCodeLazy, findByPropsLazy } from "@webpack";
+import { Button } from "@components/Button";
+import { Text } from "@components/Text";
 import {
     AuthenticationStore, Constants, FluxDispatcher,
-    openModal, closeModal, Modal, TextInput, Button, Forms, Text,
+    openModal, closeModal, Modal, TextInput,
     DisplayProfileUtils, ScrollerThin, UserProfileStore, UserStore,
     UsernameUtils, useStateFromStores, TabBar, useState, useRef, useEffect, useMemo,
     showToast, ReactDOM, RestAPI, MessageStore, Parser,
@@ -264,7 +266,7 @@ const settings = definePluginSettings({
         type: OptionType.COMPONENT,
         component: () => (
             <>
-                <Forms.FormText>Ctrl+B to toggle.</Forms.FormText>
+                <Text size="sm">Ctrl+B to toggle.</Text>
                 <Button onClick={openBadgeManager} size="small" style={{ marginTop: 8 }}>
                     Open Larp Tool
                 </Button>
@@ -570,18 +572,18 @@ const sectionTitleStyle = {
     textTransform: "uppercase" as const,
 };
 
-const MODAL_BODY_MAX_HEIGHT = "38vh";
+const MODAL_BODY_MAX_HEIGHT = "min(72vh, 720px)";
 
 function FieldCard({ label, hint, children }: { label: string; hint?: string; children: any }) {
     return (
         <div style={cardStyle}>
-            <Text variant="text-xs/medium" style={{ ...sectionTitleStyle, marginBottom: hint ? 4 : 8 }}>
+            <Text size="xs" weight="medium" style={{ ...sectionTitleStyle, marginBottom: hint ? 4 : 8 }}>
                 {label}
             </Text>
             {hint && (
-                <Forms.FormText style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
+                <Text size="sm" style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
                     {hint}
-                </Forms.FormText>
+                </Text>
             )}
             {children}
         </div>
@@ -2544,9 +2546,9 @@ function JoinDateInput({ value, onChange }: { value: string; onChange: (v: strin
                 maxLength={10}
             />
             {complete && !valid && (
-                <Forms.FormText style={{ margin: "8px 0 0", color: "var(--text-danger)", fontSize: 12 }}>
+                <Text size="sm" style={{ margin: "8px 0 0", color: "var(--text-danger)", fontSize: 12 }}>
                     that date isn't valid
-                </Forms.FormText>
+                </Text>
             )}
         </>
     );
@@ -3297,7 +3299,7 @@ function BadgeRow({ badge, active, locked, muted, onClick }: {
                 <BadgeIcon id={badge.id} icon={badge.icon} size={28} />
             </div>
             <Text
-                variant="text-xxs/normal"
+                size="xxs" weight="normal"
                 style={{
                     color: "var(--text-muted)",
                     textAlign: "center",
@@ -3404,7 +3406,7 @@ function ProfilePreview({ asTitle }: { asTitle?: boolean }) {
     const identity = (
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <Text
-                variant="text-lg/semibold"
+                size="lg" weight="semibold"
                 style={{
                     position: "relative",
                     zIndex: 1,
@@ -3689,11 +3691,11 @@ function ConnectionTypePicker({ options, value, onChange, placeholder }: {
                             }}
                         >
                             <ConnectionPlatformIcon type={opt.value} size={22} />
-                            <Text variant="text-sm/medium">{opt.label}</Text>
+                            <Text size="sm" weight="medium">{opt.label}</Text>
                         </button>
                     )) : (
                         <Text
-                            variant="text-sm/normal"
+                            size="sm" weight="normal"
                             style={{ display: "block", padding: "12px", color: "var(--text-muted)" }}
                         >
                             No matches
@@ -3752,7 +3754,7 @@ function ConnectionTypePicker({ options, value, onChange, placeholder }: {
                     </div>
                 )}
                 <Text
-                    variant="text-sm/medium"
+                    size="sm" weight="medium"
                     style={{ flex: 1, color: selected ? "var(--text-normal)" : "var(--text-muted)" }}
                 >
                     {selected?.label ?? "Choose platform"}
@@ -3877,9 +3879,9 @@ function ConnectionsSection() {
             <ScrollerThin style={{ flex: 1, minHeight: 0, paddingRight: 4 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {!activeReal.length && !custom.length && !hiddenReal.length && (
-                        <Forms.FormText style={{ margin: "8px 0", color: "var(--text-muted)" }}>
+                        <Text size="sm" style={{ margin: "8px 0", color: "var(--text-muted)" }}>
                             No linked accounts yet. Add one below.
-                        </Forms.FormText>
+                        </Text>
                     )}
 
                     {activeReal.map(connection => {
@@ -3926,10 +3928,10 @@ function ConnectionsSection() {
                                             }}
                                         >
                                             <ConnectionPlatformIcon type={connection.type} size={22} />
-                                            <Text variant="text-sm/normal" style={{ color: "var(--text-muted)", flex: 1 }}>
+                                            <Text size="sm" weight="normal" style={{ color: "var(--text-muted)", flex: 1 }}>
                                                 {connection.name}
                                             </Text>
-                                            <Button size="tiny" variant="secondary" onClick={() => restoreRealConnection(key)}>
+                                            <Button size="xs" variant="secondary" onClick={() => restoreRealConnection(key)}>
                                                 Restore
                                             </Button>
                                         </div>
@@ -3949,7 +3951,7 @@ function ConnectionsSection() {
                     gap: 10,
                     flexShrink: 0,
                 }}>
-                    <Text variant="text-xs/medium" style={{ ...sectionTitleStyle, marginBottom: 0 }}>
+                    <Text size="xs" weight="medium" style={{ ...sectionTitleStyle, marginBottom: 0 }}>
                         Add connection
                     </Text>
                     <ConnectionTypePicker
@@ -3999,9 +4001,9 @@ function BadgeSection({ title, badges, emptyLabel, onBadgeClick, isActive, isLoc
         return (
             <div style={{ marginBottom: 12 }}>
                 <div style={sectionTitleStyle}>{title}</div>
-                <Forms.FormText style={{ margin: 0, color: "var(--text-muted)" }}>
+                <Text size="sm" style={{ margin: 0, color: "var(--text-muted)" }}>
                     {emptyLabel ?? "Nothing here."}
-                </Forms.FormText>
+                </Text>
             </div>
         );
     }
@@ -4222,7 +4224,7 @@ function EquippedDecorationCard({
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
                 <Text
-                    variant="text-sm/semibold"
+                    size="sm" weight="semibold"
                     style={{
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -4231,7 +4233,7 @@ function EquippedDecorationCard({
                 >
                     {label}
                 </Text>
-                <Text variant="text-xs/normal" style={{ color: "var(--text-muted)" }}>
+                <Text size="xs" weight="normal" style={{ color: "var(--text-muted)" }}>
                     {status}
                 </Text>
             </div>
@@ -4274,9 +4276,9 @@ function DecorationGrid({
 
     if (!items.length) {
         return (
-            <Forms.FormText style={{ margin: 0, color: "var(--text-muted)" }}>
+            <Text size="sm" style={{ margin: 0, color: "var(--text-muted)" }}>
                 {emptyLabel}
-            </Forms.FormText>
+            </Text>
         );
     }
 
@@ -4320,7 +4322,7 @@ function DecorationGrid({
                             assetHint={item.asset}
                         />
                         <Text
-                            variant="text-xxs/normal"
+                            size="xxs" weight="normal"
                             style={{
                                 color: "var(--text-muted)",
                                 textAlign: "center",
@@ -4654,9 +4656,9 @@ function DecorationsSection() {
                         ) : (
                             <>
                                 {!q && avatarTotal > DECORATION_BROWSE_LIMIT && (
-                                    <Forms.FormText style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
+                                    <Text size="sm" style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
                                         Showing {avatarItems.length} of {avatarTotal}. Search to find more.
-                                    </Forms.FormText>
+                                    </Text>
                                 )}
                                 <DecorationGrid
                                     items={avatarItems}
@@ -4696,9 +4698,9 @@ function DecorationsSection() {
                         ) : (
                             <>
                                 {!q && bannerTotal > DECORATION_BROWSE_LIMIT && (
-                                    <Forms.FormText style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
+                                    <Text size="sm" style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
                                         Showing {bannerItems.length} of {bannerTotal}. Search to find more.
-                                    </Forms.FormText>
+                                    </Text>
                                 )}
                                 <DecorationGrid
                                     items={bannerItems}
@@ -4740,9 +4742,9 @@ function DecorationsSection() {
                         ) : (
                             <>
                                 {!q && nameplateTotal > DECORATION_BROWSE_LIMIT && (
-                                    <Forms.FormText style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
+                                    <Text size="sm" style={{ margin: "0 0 10px", color: "var(--text-muted)", fontSize: 12 }}>
                                         Showing {nameplateItems.length} of {nameplateTotal}. Search to find more.
-                                    </Forms.FormText>
+                                    </Text>
                                 )}
                                 <DecorationGrid
                                     items={nameplateItems}
@@ -4773,12 +4775,12 @@ function DecorationsSection() {
 function CreditsSection() {
     return (
         <div style={{ ...cardStyle, textAlign: "center", padding: "28px 16px" }}>
-            <Text variant="text-md/semibold" style={{ color: "var(--header-primary)", marginBottom: 4 }}>
+            <Text size="md" weight="semibold" style={{ color: "var(--header-primary)", marginBottom: 4 }}>
                 Larp Tool
             </Text>
-            <Forms.FormText style={{ margin: "0 0 12px", color: "var(--text-muted)" }}>
+            <Text size="sm" style={{ margin: "0 0 12px", color: "var(--text-muted)" }}>
                 Client-side profile larp for Vencord
-            </Forms.FormText>
+            </Text>
             <a
                 href="https://github.com/sp5-y/discord-larp-plugin"
                 target="_blank"
@@ -4793,9 +4795,9 @@ function CreditsSection() {
             >
                 github.com/sp5-y/discord-larp-plugin
             </a>
-            <Forms.FormText style={{ margin: "12px 0 0", color: "var(--text-muted)", fontSize: 11 }}>
+            <Text size="sm" style={{ margin: "12px 0 0", color: "var(--text-muted)", fontSize: 11 }}>
                 made by sp5 · Ctrl+B
-            </Forms.FormText>
+            </Text>
         </div>
     );
 }
@@ -4846,7 +4848,7 @@ const BadgeModal = ErrorBoundary.wrap(function BadgeModal(props: RenderModalProp
         <Modal
             {...props}
             title={<ProfilePreview asTitle />}
-            size="lg"
+            size="xl"
             actions={[
                 {
                     text: "Reset",

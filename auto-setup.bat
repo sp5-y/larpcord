@@ -168,20 +168,26 @@ exit /b 0
 
 :ensure_pnpm
 call :add_npm_global_path
+call :resolve_pnpm_version
 where pnpm.cmd >nul 2>&1
 if not errorlevel 1 (
-    echo [OK] pnpm
-    exit /b 0
+    for /f "tokens=1 delims=." %%V in ('pnpm.cmd --version 2^>nul') do set "PNPM_MAJOR=%%V"
+    if defined PNPM_MAJOR if !PNPM_MAJOR! GEQ !PNPM_WANT! (
+        echo [OK] pnpm
+        call pnpm.cmd --version
+        exit /b 0
+    )
+    echo [WARN] pnpm !PNPM_MAJOR! is older than required !PNPM_WANT! - upgrading...
 )
 
-echo [..] pnpm missing - installing via npm (this can take 1-2 minutes)...
+echo [..] installing pnpm@%PNPM_WANT% via npm...
 where npm.cmd >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] npm not found. Reinstall Node.js from https://nodejs.org/
+    echo [ERROR] npm not found after Node install. Close this window, reopen it, then run auto-setup.bat again.
     exit /b 1
 )
 
-call npm.cmd install -g pnpm@9
+call npm.cmd install -g pnpm@%PNPM_WANT%
 if errorlevel 1 (
     echo [WARN] npm global install failed, trying corepack...
     where corepack.cmd >nul 2>&1
@@ -191,15 +197,15 @@ if errorlevel 1 (
     )
     echo [..] corepack enable...
     call corepack.cmd enable
-    echo [..] corepack prepare pnpm@9.15.0 --activate
-    call corepack.cmd prepare pnpm@9.15.0 --activate
+    echo [..] corepack prepare pnpm@%PNPM_WANT% --activate
+    call corepack.cmd prepare pnpm@%PNPM_WANT% --activate
 )
 
 call :add_npm_global_path
 where pnpm.cmd >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] pnpm still not available after install
-    echo         Try manually: npm install -g pnpm@9
+    echo         Try manually: npm install -g pnpm@%PNPM_WANT%
     exit /b 1
 )
 
@@ -207,13 +213,22 @@ echo [OK] pnpm ready
 call pnpm.cmd --version
 exit /b 0
 
+:resolve_pnpm_version
+:: Current Vencord expects pnpm 12+. Keep this simple so cmd.exe never chokes.
+set "PNPM_WANT=12"
+exit /b 0
+
 :add_npm_global_path
-if exist "%APPDATA%\npm\pnpm.cmd" set "PATH=%APPDATA%\npm;%PATH%"
+if exist "%APPDATA%\npm" set "PATH=%APPDATA%\npm;%PATH%"
+if exist "%LOCALAPPDATA%\npm" set "PATH=%LOCALAPPDATA%\npm;%PATH%"
 where npm.cmd >nul 2>&1
 if errorlevel 1 exit /b 0
 set "NPM_PREFIX="
 for /f "delims=" %%P in ('npm.cmd prefix -g 2^>nul') do set "NPM_PREFIX=%%P"
-if defined NPM_PREFIX set "PATH=%NPM_PREFIX%;%PATH%"
+if defined NPM_PREFIX (
+    set "PATH=%NPM_PREFIX%;%PATH%"
+    if exist "%NPM_PREFIX%\bin" set "PATH=%NPM_PREFIX%\bin;%PATH%"
+)
 exit /b 0
 
 :clone_or_update_vencord
